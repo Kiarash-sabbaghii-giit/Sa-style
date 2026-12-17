@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load fa_tags %}
+{% block title %}سفارش‌های من | SA Style{% endblock %}
+
+{% block content %}
+<div class="section-head reveal" style="margin-top:0;">
+    <h2><span class="bar"></span> سفارش‌های من</h2>
+</div>
+
+{% if orders %}
+<div style="display:flex;flex-direction:column;gap:16px;">
+    {% for order in orders %}
+    <div class="card reveal" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+                <strong style="font-size:1rem;">سفارش #{{ order.id|fa_digits }}</strong>
+                <div style="font-size:.8rem;color:var(--muted);margin-top:2px;">{{ order.created_at|date:"Y-m-d H:i" }}</div>
+            </div>
+            <span style="padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:600;
+                {% if order.is_paid %}background:var(--success-bg);color:#065f46;
+                {% else %}background:var(--warning-bg);color:#92400e;{% endif %}">
+                {% if order.is_paid %}پرداخت شده{% else %}در انتظار پرداخت{% endif %}
+            </span>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+            {% for item in order.items.all %}
+            <div style="display:flex;align-items:center;gap:12px;">
+                <img src="{{ item.image_url }}" alt="{{ item.product_name }}" style="width:48px;height:48px;object-fit:cover;border-radius:10px;">
+                <div style="flex:1;font-size:.88rem;">{{ item.product_name }}</div>
+                <div style="font-size:.82rem;color:var(--muted);">×{{ item.quantity|fa_digits }}</div>
+                <div style="font-weight:700;color:var(--primary);font-size:.88rem;font-variant-numeric:tabular-nums;">{{ item.price|fa_price }} تومان</div>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:.85rem;color:var(--muted);">مجموع</span>
+            <strong style="color:var(--primary);font-variant-numeric:tabular-nums;">{{ order.total_price|fa_price }} تومان</strong>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state reveal">
+    <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    </div>
+    <h3>هنوز سفارشی ثبت نکرده‌اید</h3>
+    <p>با خرید از SA Style، سفارش‌های خود را اینجا ببینید.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3">مشاهده محصولات</a>
+</div>
+{% endif %}
+{% endblock %}

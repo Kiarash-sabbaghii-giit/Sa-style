@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load fa_tags %}
+{% block title %}{{ category_label }} | SA Style{% endblock %}
+
+{% block extra_css %}
+<style>
+    .list-head {
+        display: flex; flex-wrap: wrap; align-items: center;
+        justify-content: space-between; gap: 16px;
+        margin-bottom: 28px;
+    }
+    .list-head h1 {
+        font-size: 1.45rem; font-weight: 800;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .list-head h1 .bar {
+        width: 5px; height: 24px;
+        background: linear-gradient(180deg, var(--primary), var(--primary-700));
+        border-radius: 4px;
+    }
+    .list-head .meta { color: var(--muted); font-size: .84rem; margin-top: 4px; }
+    .sort-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sort-bar a {
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: .82rem; font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-2);
+        transition: all var(--transition);
+    }
+    .sort-bar a:hover { border-color: var(--primary); color: var(--primary); }
+    .sort-bar a.active {
+        background: linear-gradient(135deg, var(--primary), var(--primary-700));
+        color: #fff; border-color: transparent;
+        box-shadow: 0 4px 12px rgba(124,58,237,.3);
+    }
+
+    .pagination {
+        display: flex; justify-content: center;
+        gap: 8px; margin-top: 40px; flex-wrap: wrap;
+    }
+    .pagination a, .pagination span {
+        min-width: 42px; height: 42px;
+        display: grid; place-items: center;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: .88rem; font-weight: 500;
+        transition: all var(--transition);
+    }
+    .pagination a:hover { border-color: var(--primary); color: var(--primary); }
+    .pagination .current {
+        background: linear-gradient(135deg, var(--primary), var(--primary-700));
+        color: #fff; border-color: transparent;
+        box-shadow: 0 4px 12px rgba(124,58,237,.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="list-head reveal">
+    <div>
+        <h1><span class="bar"></span>{{ category_label }}</h1>
+        <div class="meta">{{ total|fa_digits }} محصول یافت شد</div>
+    </div>
+    <div class="sort-bar">
+        <a href="?{% if search %}q={{ search }}&{% endif %}sort=new" class="{% if sort == 'new' %}active{% endif %}">جدیدترین</a>
+        <a href="?{% if search %}q={{ search }}&{% endif %}sort=price_asc" class="{% if sort == 'price_asc' %}active{% endif %}">ارزان‌ترین</a>
+        <a href="?{% if search %}q={{ search }}&{% endif %}sort=price_desc" class="{% if sort == 'price_desc' %}active{% endif %}">گران‌ترین</a>
+    </div>
+</div>
+
+{% if products %}
+<div class="product-grid">
+    {% for p in products %}
+    <div class="product-card reveal">
+        <a href="{% url 'shop:product_detail' p.pk %}" class="thumb">
+            <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+            <span class="tag">{{ p.category_display }}</span>
+        </a>
+        <div class="body">
+            <a href="{% url 'shop:product_detail' p.pk %}" class="title">{{ p.name }}</a>
+            <div class="price">{{ p.price|fa_price }} <small>تومان</small></div>
+            <button class="add-btn" data-add-cart="{% url 'shop:add_to_cart' p.pk %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                افزودن به سبد
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+        <a href="?page={{ page|add:'-1' }}{% if sort %}&sort={{ sort }}{% endif %}{% if search %}&q={{ search }}{% endif %}">‹</a>
+    {% endif %}
+    {% for i in page_range %}
+        {% if i == page %}
+            <span class="current">{{ i|fa_digits }}</span>
+        {% else %}
+            <a href="?page={{ i }}{% if sort %}&sort={{ sort }}{% endif %}{% if search %}&q={{ search }}{% endif %}">{{ i|fa_digits }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+        <a href="?page={{ page|add:'1' }}{% if sort %}&sort={{ sort }}{% endif %}{% if search %}&q={{ search }}{% endif %}">›</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state reveal">
+    <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+    <h3>محصولی یافت نشد</h3>
+    <p>عبارت جستجو یا دسته‌بندی را تغییر دهید.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3">مشاهده همه محصولات</a>
+</div>
+{% endif %}
+{% endblock %}

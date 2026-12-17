@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}ثبت‌نام | SA Style{% endblock %}
+
+{% block content %}
+<div class="container-narrow">
+    <div class="card reveal" style="padding:32px;">
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary-700));color:#fff;display:grid;place-items:center;margin:0 auto 14px;font-weight:900;font-size:1.1rem;box-shadow:0 8px 20px rgba(124,58,237,.35);">SA</div>
+            <h1 style="font-size:1.35rem;">ایجاد حساب کاربری</h1>
+            <p style="color:var(--muted);font-size:.88rem;margin-top:6px;">به SA Style خوش آمدید</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block btn-lg mt-3">ثبت‌نام</button>
+        </form>
+        <p style="text-align:center;margin-top:20px;color:var(--muted);font-size:.88rem;">
+            حساب دارید؟
+            <a href="{% url 'accounts:login' %}" style="color:var(--primary);font-weight:600;">وارد شوید</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

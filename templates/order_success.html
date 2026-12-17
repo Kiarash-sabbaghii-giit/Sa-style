@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load fa_tags %}
+{% block title %}سفارش ثبت شد | SA Style{% endblock %}
+
+{% block content %}
+<div class="text-center reveal" style="padding: 80px 20px;">
+    <div style="width:96px;height:96px;border-radius:50%;background:var(--success-bg);color:var(--success);display:grid;place-items:center;margin:0 auto 24px;animation:pop .5s cubic-bezier(.34,1.56,.64,1);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:48px;height:48px"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1 style="font-size:1.6rem;margin-bottom:12px;">سفارش شما ثبت شد!</h1>
+    <p style="color:var(--muted);margin-bottom:6px;">شماره سفارش: <strong>#{{ order.id|fa_digits }}</strong></p>
+    <p style="color:var(--muted);margin-bottom:6px;">مبلغ: <strong>{{ order.total_price|fa_price }} تومان</strong></p>
+    <p style="color:var(--muted);">همکاران ما به زودی با شما تماس می‌گیرند.</p>
+    <a href="{% url 'shop:home' %}" class="btn btn-primary mt-4">بازگشت به فروشگاه</a>
+</div>
+{% endblock %}

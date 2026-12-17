@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load fa_tags %}
+{% block title %}سبد خرید | SA Style{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+    .cart-list { display: flex; flex-direction: column; gap: 14px; }
+    .cart-item {
+        display: grid;
+        grid-template-columns: 88px 1fr auto auto auto;
+        gap: 16px; align-items: center;
+        padding: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        transition: all var(--transition);
+    }
+    .cart-item:hover { box-shadow: var(--shadow); border-color: var(--border-2); }
+    .cart-item img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--radius); }
+    .cart-item .info .name { font-weight: 600; font-size: .92rem; margin-bottom: 4px; display: block; }
+    .cart-item .info .unit-price { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .qty-ctrl {
+        display: inline-flex; align-items: center;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .qty-ctrl button { width: 34px; height: 36px; color: var(--text-2); font-size: 1rem; transition: all var(--transition); }
+    .qty-ctrl button:hover { background: var(--primary-50); color: var(--primary); }
+    .qty-ctrl span { min-width: 36px; text-align: center; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .cart-item .subtotal { font-weight: 800; color: var(--primary); font-size: .95rem; font-variant-numeric: tabular-nums; min-width: 120px; text-align: left; }
+    .remove-btn { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--danger); transition: all var(--transition); }
+    .remove-btn:hover { background: var(--danger-bg); }
+    .remove-btn svg { width: 18px; height: 18px; }
+
+    .cart-summary {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: var(--shadow-sm);
+        position: sticky; top: 96px;
+    }
+    .cart-summary h3 { font-size: 1.05rem; margin-bottom: 18px; font-weight: 800; }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: .88rem; color: var(--text-2); }
+    .summary-row .val { font-variant-numeric: tabular-nums; }
+    .summary-row.total {
+        border-top: 2px dashed var(--border);
+        margin-top: 10px; padding-top: 14px;
+        font-weight: 800; font-size: 1.1rem; color: var(--primary);
+    }
+
+    @media (max-width: 900px) {
+        .cart-layout { grid-template-columns: 1fr; }
+        .cart-summary { position: static; }
+        .cart-item { grid-template-columns: 70px 1fr; }
+        .cart-item .qty-ctrl, .cart-item .subtotal, .cart-item .remove-btn { grid-column: 2; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-head reveal" style="margin-top:0;">
+    <h2><span class="bar"></span> سبد خرید شما</h2>
+</div>
+
+{% if cart.items.exists %}
+<div class="cart-layout">
+    <div class="cart-list" id="cart-list">
+        {% for item in cart.items.all %}
+        <div class="cart-item" data-item="{{ item.id }}">
+            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+            <div class="info">
+                <a href="{% url 'shop:product_detail' item.product.pk %}" class="name">{{ item.product.name }}</a>
+                <div class="unit-price">{{ item.product.price|fa_price }} تومان</div>
+            </div>
+            <div class="qty-ctrl">
+                <button type="button" onclick="updateQty({{ item.id }}, {{ item.quantity|add:'-1' }})">−</button>
+                <span id="qty-{{ item.id }}">{{ item.quantity|fa_digits }}</span>
+                <button type="button" onclick="updateQty({{ item.id }}, {{ item.quantity|add:1 }})">+</button>
+            </div>
+            <div class="subtotal" id="sub-{{ item.id }}">{{ item.subtotal|fa_price }} تومان</div>
+            <button class="remove-btn" title="حذف" onclick="removeItem({{ item.id }})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <aside class="cart-summary reveal">
+        <h3>خلاصه سفارش</h3>
+        <div class="summary-row"><span>تعداد اقلام</span><span class="val" id="total-items">{{ cart.total_items|fa_digits }}</span></div>
+        <div class="summary-row"><span>هزینه ارسال</span><span class="val">رایگان</span></div>
+        <div class="summary-row total"><span>مبلغ قابل پرداخت</span><span class="val" id="cart-total">{{ cart.total_price|fa_price }} تومان</span></div>
+        <a href="{% url 'shop:checkout' %}" class="btn btn-primary btn-block mt-3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+            ادامه و ثبت سفارش
+        </a>
+        <a href="{% url 'shop:product_list' %}" class="btn btn-outline btn-block mt-2">ادامه خرید</a>
+    </aside>
+</div>
+
+{% else %}
+<div class="empty-state reveal">
+    <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    </div>
+    <h3>سبد خرید شما خالی است</h3>
+    <p>می‌توانید از دسته‌بندی‌ها محصولات مورد نظر را انتخاب کنید.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-primary mt-3">مشاهده محصولات</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const csrf = getCookie('csrftoken');
+
+    async function updateQty(itemId, qty) {
+        if (qty <= 0) return removeItem(itemId);
+        const res = await fetch(`/cart/update/${itemId}/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrf },
+            body: `quantity=${qty}`
+        });
+        const data = await res.json();
+        if (data.ok) {
+            document.getElementById(`qty-${itemId}`).textContent = toFaDigits(qty);
+            document.getElementById(`sub-${itemId}`).textContent = toFaPrice(data.subtotal) + ' تومان';
+            document.getElementById('cart-total').textContent = toFaPrice(data.cart_total) + ' تومان';
+            document.getElementById('total-items').textContent = toFaDigits(data.cart_count);
+            updateCartBadge(data.cart_count);
+        }
+    }
+
+    async function removeItem(itemId) {
+        const row = document.querySelector(`.cart-item[data-item="${itemId}"]`);
+        if (row) { row.style.opacity = '0'; row.style.transform = 'translateX(-20px)'; }
+        const res = await fetch(`/cart/remove/${itemId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf }
+        });
+        const data = await res.json();
+        if (data.ok) {
+            setTimeout(() => {
+                row?.remove();
+                document.getElementById('cart-total').textContent = toFaPrice(data.cart_total) + ' تومان';
+                document.getElementById('total-items').textContent = toFaDigits(data.cart_count);
+                updateCartBadge(data.cart_count);
+                if (data.cart_count === 0) location.reload();
+            }, 220);
+        }
+    }
+</script>
+{% endblock %}
